@@ -4,6 +4,9 @@ import { useChatStore } from "../store/useChatStore";
 import toast from "react-hot-toast";
 import { ImageIcon, SendIcon, XIcon } from "lucide-react";
 
+const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+const MAX_IMAGE_SIZE = 7 * 1024 * 1024; // 7MB
+
 const MessageInput = () => {
   const { playRandomKeyStrokeSound } = useKeyboardSound();
   const [text, setText] = useState("");
@@ -29,8 +32,15 @@ const MessageInput = () => {
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please select an image file");
+    if (!file) return;
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      toast.error("Please select a PNG, JPEG, WebP, or GIF image");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      toast.error("Image too large (max 7MB). Please choose a smaller file.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
 
@@ -79,7 +89,7 @@ const MessageInput = () => {
 
         <input
           type="file"
-          accept="image/*"
+          accept="image/png,image/jpeg,image/webp,image/gif"
           ref={fileInputRef}
           onChange={handleImageChange}
           className="hidden"

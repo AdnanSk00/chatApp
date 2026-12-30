@@ -9,13 +9,20 @@ import { Toaster } from "react-hot-toast";
 
 const App = () => {
 
-  const { checkAuth, isCheckingAuth, authUser } = useAuthStore();
+  const { checkAuth, isCheckingAuth, authUser, connectSocket, disconnectSocket } = useAuthStore();
+  const authUserId = authUser?.id;
 
   useEffect(() => {
     checkAuth();
-  }, [checkAuth])
+  }, [checkAuth]);
 
-  console.log(authUser);
+  useEffect(() => {
+    if (authUserId == null) return;
+    void connectSocket().catch(() => console.error("Failed to connect STOMP client"));
+    return () => {
+      void disconnectSocket().catch(() => console.error("Failed to disconnect STOMP client"));
+    };
+  }, [authUserId, connectSocket, disconnectSocket]);
 
   if(isCheckingAuth) return <PageLoader />
 

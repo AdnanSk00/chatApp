@@ -5,6 +5,7 @@ import { useChatStore } from "../store/useChatStore";
 import toast from 'react-hot-toast';
 
 const mouseClickSound = new Audio("/sounds/mouse-click.mp3");
+const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 
 const ProfileHeader = () => {
   const { logout, authUser, updateProfile } = useAuthStore();
@@ -17,10 +18,17 @@ const ProfileHeader = () => {
     const file = e.target.files[0];
     if (!file) return;
 
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      toast.error("Please select a PNG, JPEG, WebP, or GIF image");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
     // limit file size to avoid very large payloads (client-side guard)
     const MAX_SIZE = 2 * 1024 * 1024; // 2MB
     if (file.size > MAX_SIZE) {
       toast.error('Image too large (max 2MB). Please choose a smaller file.');
+      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
 
@@ -34,8 +42,8 @@ const ProfileHeader = () => {
       try {
         const updated = await updateProfile({ profilePic: base64Image });
         if (!updated) {
-          toast.error('Profile update failed');
-          setSelectedImg(authUser.profilePic || null);
+          const currentAuthUser = useAuthStore.getState().authUser;
+          setSelectedImg(currentAuthUser?.profilePic || null);
         }
       } catch (err) {
         toast.error(err?.response?.data?.message || err?.message || 'Upload failed');
@@ -67,7 +75,7 @@ const ProfileHeader = () => {
 
             <input
               type="file"
-              accept="image/*"
+              accept="image/png,image/jpeg,image/webp,image/gif"
               ref={fileInputRef}
               onChange={handleImageUpload}
               className="hidden"

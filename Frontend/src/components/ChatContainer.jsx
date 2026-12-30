@@ -12,19 +12,15 @@ const ChatContainer = () => {
     getMessagesByUserId,
     messages,
     isMessagesLoading,
-    subscribeToMessages,
-    unsubscribeFromMessages,
   } = useChatStore();
   const { authUser } = useAuthStore();
   const messageEndRef = useRef(null);
 
   useEffect(() => {
-    getMessagesByUserId(selectedUser.id);
-      subscribeToMessages();
-
-      // clean up
-      return () => unsubscribeFromMessages();
-  }, [selectedUser, getMessagesByUserId, subscribeToMessages, unsubscribeFromMessages]);
+    if (selectedUser?.id != null) {
+      getMessagesByUserId(selectedUser.id);
+    }
+  }, [selectedUser?.id, getMessagesByUserId]);
 
   useEffect(() => {
     if (messageEndRef.current) {
